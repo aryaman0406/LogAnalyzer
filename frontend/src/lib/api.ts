@@ -1,6 +1,6 @@
 import type {
-  Incident, LogsResponse, SourceFile, Investigation,
-  StartRequest, EvalResponse, SSEEvent, PatchPreview,
+  Incident, LogsResponse, SourceFile,
+  StartRequest, SSEEvent, PatchPreview,
   ModelStatusInfo, ImageDiagnosis,
 } from '@/types'
 
@@ -97,10 +97,6 @@ export async function analyzeImage(file: File, signal?: AbortSignal): Promise<Im
   return res.json() as Promise<ImageDiagnosis>
 }
 
-export function fetchHistory(): Promise<Investigation[]> {
-  return get('/api/investigations')
-}
-
 /** Connect to the SSE stream and yield events. */
 export async function* streamInvestigation(
   id: string,
@@ -144,11 +140,7 @@ export function fetchPatchPreview(id: string): Promise<PatchPreview> {
   return post(`/api/investigations/${id}/patch/preview`)
 }
 
-// ── Eval & Model ────────────────────────────────────────
-
-export function fetchEvalResults(): Promise<EvalResponse> {
-  return get('/api/eval/results')
-}
+// ── Models ──────────────────────────────────────────────
 
 export function fetchModels(): Promise<{ providers: Array<{ id: string; name: string; model: string; available: boolean; adapter_ready?: boolean }> }> {
   return get('/api/models')
