@@ -164,6 +164,14 @@ _RULES: list[dict[str, Any]] = [
         "fix": "Rotate the signing key immediately. Re-issue all active JWTs/tokens signed with the compromised key. Audit key rotation runbook.",
     },
     {
+        "id": "python_exception",
+        "title": "Unhandled Python exception / Traceback",
+        "keywords": ["zerodivisionerror", "division by zero", "keyerror", "indexerror", "typeerror", "valueerror", "filenotfounderror", "traceback (most recent call last)"],
+        "severity": "high",
+        "affected_service": "application",
+        "fix": "Locate the failing line in the traceback. Add defensive validation or edge-case handling (e.g. guard against zero divisors, check dictionary keys before lookup, or wrap in try/except).",
+    },
+    {
         "id": "null_pointer",
         "title": "NullPointerException / AttributeError — uninitialized object dereference",
         "keywords": ["nullpointerexception", "attributeerror", "nonetype", "null pointer", "nullref"],
@@ -182,7 +190,7 @@ _RULES: list[dict[str, Any]] = [
     {
         "id": "payment_5xx",
         "title": "Payment gateway 5xx — upstream service failure",
-        "keywords": ["payment", "500", "502", "503", "gateway", "stripe", "paypal", "checkout"],
+        "keywords": ["500 from stripe", "stripe gateway", "stripe timeout", "paypal error", "checkout 500", "checkout 503", "payment service", "gateway timeout", "504 gateway timeout", "502 bad gateway"],
         "severity": "high",
         "affected_service": "payment",
         "fix": "Check upstream payment provider status page. Add circuit-breaker pattern. Queue failed transactions for retry. Alert on-call SRE.",

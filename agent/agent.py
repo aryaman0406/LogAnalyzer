@@ -482,7 +482,14 @@ class Investigator:
                                 ln_m = re.search(r'"line_no":\s*(\d+)', line)
                                 if ln_m:
                                     ref = f"line {ln_m.group(1)}"
-                            state.add_evidence("log", ref, line[:200], source="Application Logs")
+                            clean_detail = line
+                            try:
+                                parsed = json.loads(line)
+                                if isinstance(parsed, dict) and parsed.get("message"):
+                                    clean_detail = parsed["message"]
+                            except Exception:
+                                pass
+                            state.add_evidence("log", ref, clean_detail[:200], source="Application Logs")
                             break
                 elif call["name"] == "detect_anomalies":
                     try:
