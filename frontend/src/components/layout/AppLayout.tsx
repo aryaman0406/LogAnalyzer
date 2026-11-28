@@ -12,9 +12,6 @@ export function AppLayout() {
     '/investigate': 'Incident Investigation',
     '/logs': 'Log Explorer',
     '/code': 'Code & Diff Inspector',
-    '/history': 'Audit History & Replay',
-    '/evaluation': 'Evaluation Matrix',
-    '/model': 'ML Service Status',
   }
 
   const title = titleMap[location.pathname] || 'Workspace'

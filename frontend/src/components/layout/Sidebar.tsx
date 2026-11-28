@@ -4,12 +4,9 @@ import { fetchModelStatus } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import {
   Workflow,
-  History,
   Activity,
   Terminal,
   FileCode2,
-  BarChart3,
-  Cpu,
   Layers,
 } from 'lucide-react'
 
@@ -20,11 +17,8 @@ interface SidebarProps {
 
 const navItems = [
   { to: '/investigate', label: 'Investigate', icon: Workflow, badge: null },
-  { to: '/history', label: 'History & Replay', icon: History, badge: null },
   { to: '/logs', label: 'Log Explorer', icon: Terminal, badge: null },
   { to: '/code', label: 'Source & Git', icon: FileCode2, badge: null },
-  { to: '/evaluation', label: 'Evaluation', icon: BarChart3, badge: null },
-  { to: '/model', label: 'ML Status', icon: Cpu, badge: null },
 ]
 
 export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {

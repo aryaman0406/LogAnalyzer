@@ -6,9 +6,6 @@ import { LandingPage } from '@/pages/LandingPage'
 import { InvestigatePage } from '@/pages/InvestigatePage'
 import { LogsPage } from '@/pages/LogsPage'
 import { CodePage } from '@/pages/CodePage'
-import { HistoryPage } from '@/pages/HistoryPage'
-import { EvaluationPage } from '@/pages/EvaluationPage'
-import { ModelPage } from '@/pages/ModelPage'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
 export default function App() {
@@ -25,9 +22,6 @@ export default function App() {
               <Route path="/investigate" element={<InvestigatePage />} />
               <Route path="/logs" element={<LogsPage />} />
               <Route path="/code" element={<CodePage />} />
-              <Route path="/history" element={<HistoryPage />} />
-              <Route path="/evaluation" element={<EvaluationPage />} />
-              <Route path="/model" element={<ModelPage />} />
             </Route>
 
             {/* Fallback */}
