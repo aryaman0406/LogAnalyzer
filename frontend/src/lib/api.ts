@@ -149,3 +149,24 @@ export function fetchModels(): Promise<{ providers: Array<{ id: string; name: st
 export function fetchModelStatus(): Promise<ModelStatusInfo> {
   return get('/api/models/status')
 }
+
+// ── Git & Repository ────────────────────────────────────
+
+export interface GitCommit {
+  hash: string
+  author: string
+  date: string
+  message: string
+}
+
+export function fetchGitCommits(limit = 30): Promise<{ commits: GitCommit[] }> {
+  return get(`/api/git/commits?limit=${limit}`)
+}
+
+export function fetchGitDiff(commit: string): Promise<{ commit: string; diff: string }> {
+  return get(`/api/git/diff?commit=${encodeURIComponent(commit)}`)
+}
+
+export function fetchGitFiles(): Promise<{ files: string[] }> {
+  return get('/api/git/files')
+}

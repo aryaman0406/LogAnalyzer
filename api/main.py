@@ -1,6 +1,6 @@
 """FastAPI server with background investigations, SSE, and SQLite history."""
 from __future__ import annotations
-import asyncio, csv, json, os, sqlite3, time, uuid
+import asyncio, csv, json, os, re, sqlite3, subprocess, time, uuid
 from contextlib import asynccontextmanager
 import logging
 from pathlib import Path
@@ -152,6 +152,70 @@ def source_file(path: str, start_line: int = Query(1, ge=1)):
     if not target.is_file(): raise HTTPException(404, "file not found")
     lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
     return {"path": str(target.relative_to(ROOT)), "start_line": start_line, "lines": [f"{n}: {lines[n-1]}" for n in range(start_line, min(len(lines), start_line+199)+1)]}
+
+# ── Git Repository Endpoints ──────────────────────────────────────────────────
+
+@app.get("/api/git/commits")
+def get_git_commits(limit: int = Query(30, ge=1, le=100)):
+    """Return recent Git commit history with author, date, and commit message."""
+    try:
+        res = subprocess.run(
+            ["git", "log", "--pretty=format:%h|%an|%ad|%s", "--date=short", "-n", str(limit)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+        commits = []
+        for line in res.stdout.splitlines():
+            parts = line.split("|", 3)
+            if len(parts) == 4:
+                commits.append({
+                    "hash": parts[0],
+                    "author": parts[1],
+                    "date": parts[2],
+                    "message": parts[3],
+                })
+        return {"commits": commits}
+    except Exception as exc:
+        logger.exception("Failed to get git commits")
+        return {"commits": []}
+
+@app.get("/api/git/diff")
+def get_git_diff(commit: str = Query("", min_length=4, max_length=40)):
+    """Return unified diff and metadata for a given git commit object."""
+    if not re.fullmatch(r"[0-9a-fA-F]{4,40}", commit):
+        raise HTTPException(400, "Invalid commit hash")
+    try:
+        res = subprocess.run(
+            ["git", "show", "--format=fuller", "--stat", "--patch", commit],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+        return {"commit": commit, "diff": res.stdout or res.stderr}
+    except Exception as exc:
+        raise HTTPException(500, f"Git diff failed: {exc}")
+
+@app.get("/api/git/files")
+def get_git_files():
+    """List tracked source code files available for inspection."""
+    try:
+        res = subprocess.run(
+            ["git", "ls-files", "*.py", "*.ts", "*.tsx", "*.json", "*.md"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+        files = [f.strip() for f in res.stdout.splitlines() if f.strip() and not f.startswith(".")]
+        return {"files": sorted(files)}
+    except Exception as exc:
+        return {"files": ["sample_app/incidents.py", "sample_app/main.py", "agent/agent.py"]}
 
 # ── Investigation Lifecycle Endpoints ────────────────────────────────────────
 

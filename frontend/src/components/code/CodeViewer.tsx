@@ -9,37 +9,46 @@ interface CodeViewerProps {
 export function CodeViewer({ file, highlightLines = [] }: CodeViewerProps) {
   if (!file) {
     return (
-      <div className="p-8 text-center text-xs text-text-muted italic">
-        Select a file to inspect its source code.
+      <div className="p-12 text-center text-xs text-text-muted italic bg-surface/40 rounded-xl border border-dashed border-border">
+        Select a file from the repository list to inspect its source code.
       </div>
     )
   }
 
   return (
-    <div className="border border-border rounded-md bg-black/50 overflow-x-auto max-h-[calc(100vh-320px)] font-mono text-[11px] leading-5">
-      <div className="px-3 py-1.5 border-b border-border/80 bg-surface/50 text-[11px] text-text-secondary flex items-center justify-between">
-        <span className="font-mono text-text-primary">{file.path}</span>
-        <span className="text-[10px] text-text-muted">Lines {file.start_line}–{file.start_line + file.lines.length - 1}</span>
+    <div className="border border-border rounded-xl bg-surface overflow-hidden shadow-sm flex flex-col font-mono text-[11px] leading-relaxed">
+      {/* File Header Bar */}
+      <div className="px-4 py-2 border-b border-border bg-surface-hover/40 text-[11px] text-text-secondary flex items-center justify-between">
+        <span className="font-mono font-medium text-text-primary flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-accent" />
+          <span>{file.path}</span>
+        </span>
+        <span className="text-[11px] font-mono text-text-muted">
+          Lines {file.start_line}–{file.start_line + file.lines.length - 1}
+        </span>
       </div>
 
-      <div className="p-2 divide-y divide-transparent">
+      {/* Code Lines Content */}
+      <div className="p-2 overflow-x-auto max-h-[calc(100vh-320px)] overflow-y-auto">
         {file.lines.map((line, idx) => {
           const lineNum = file.start_line + idx
           const isHighlighted = highlightLines.includes(lineNum)
+          // Strip duplicate line number if backend already prepended it (e.g. "29: ...")
+          const cleanLine = line.replace(/^\d+:\s?/, '')
 
           return (
             <div
               key={lineNum}
               className={cn(
-                'flex items-start gap-4 px-2 py-0.5 rounded transition-colors hover:bg-surface/50',
-                isHighlighted && 'bg-accent/15 border-l-2 border-l-accent text-accent'
+                'flex items-start gap-4 px-2.5 py-0.5 rounded transition-colors hover:bg-surface-hover/70',
+                isHighlighted && 'bg-accent/15 border-l-2 border-l-accent text-accent font-medium'
               )}
             >
-              <span className="w-10 shrink-0 text-right text-text-muted select-none">
+              <span className="w-10 shrink-0 text-right text-text-muted select-none text-[11px] font-mono">
                 {lineNum}
               </span>
-              <pre className="flex-1 text-text-primary font-mono whitespace-pre overflow-x-auto">
-                {line || ' '}
+              <pre className="flex-1 text-text-primary font-mono whitespace-pre overflow-x-auto text-[11px] leading-5 m-0 p-0">
+                {cleanLine || ' '}
               </pre>
             </div>
           )
