@@ -9,6 +9,7 @@ import {
   Clipboard,
   Cpu,
   Database,
+  ExternalLink,
   GitBranch,
   Moon,
   Search,
@@ -65,27 +66,19 @@ function NavigationBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-3 text-text-primary no-underline" aria-label="Incident Agent V2 home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-accent">
-            <Activity size={19} aria-hidden="true" />
-          </span>
-          <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-            Incident Agent V2
-            <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] font-medium text-text-muted">
-              v0.1-beta
-            </span>
+        <Link to="/" className="flex items-center gap-3 text-text-primary no-underline" aria-label="Incident Agent home">
+          <img src="/favicon.png" alt="Logo" className="h-8 w-8 rounded-lg border border-border shrink-0" />
+          <span className="text-sm font-semibold tracking-tight">
+            Incident Agent
           </span>
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main navigation">
           <Link className="hidden rounded-md px-3 py-2 text-sm text-text-secondary no-underline transition-colors hover:bg-surface hover:text-text-primary md:inline-flex" to="/logs">
-            Log Stream
+            Log Explorer
           </Link>
-          <Link className="hidden rounded-md px-3 py-2 text-sm text-text-secondary no-underline transition-colors hover:bg-surface hover:text-text-primary md:inline-flex" to="/history">
-            Incidents
-          </Link>
-          <Link className="hidden rounded-md px-3 py-2 text-sm text-text-secondary no-underline transition-colors hover:bg-surface hover:text-text-primary md:inline-flex" to="/evaluation">
-            Benchmark
+          <Link className="hidden rounded-md px-3 py-2 text-sm text-text-secondary no-underline transition-colors hover:bg-surface hover:text-text-primary md:inline-flex" to="/code">
+            Source & Git
           </Link>
           <button
             type="button"
@@ -225,7 +218,7 @@ function ConsolePreview() {
 
 function HeroSection() {
   return (
-    <section className="py-16 lg:py-24">
+    <section id="sandbox" className="py-16 lg:py-24">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-8">
         <div>
           <div className="mb-6 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-text-secondary">
@@ -305,7 +298,7 @@ function ArchitectureGrid() {
   ]
 
   return (
-    <section className="border-y border-border bg-surface/40 py-16 lg:py-24">
+    <section id="architecture" className="border-y border-border bg-surface/40 py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent">Core architecture & intelligence</p>
@@ -371,7 +364,7 @@ function IncidentSandbox() {
         : 'API unavailable'
 
   return (
-    <section className="py-16 lg:py-24">
+    <section id="sandbox" className="py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
@@ -464,25 +457,132 @@ function IncidentSandbox() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-surface/40">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-        <div>
-          <p className="text-sm font-semibold text-text-primary">Incident Agent V2</p>
-          <p className="mt-1 text-xs text-text-muted">Evidence-backed incident investigation and log analysis.</p>
+    <footer className="border-t border-border bg-background-raised/70 backdrop-blur-sm">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
+          {/* Brand Info (2 cols) */}
+          <div className="lg:col-span-2 space-y-4">
+            <Link to="/" className="flex items-center gap-2.5 text-text-primary no-underline group">
+              <img src="/favicon.png" alt="Logo" className="h-8 w-8 rounded-lg border border-border shrink-0 shadow-sm" />
+              <span className="text-base font-semibold tracking-tight text-text-primary">
+                Incident Agent
+              </span>
+            </Link>
+            <p className="text-sm text-text-secondary leading-relaxed max-w-sm">
+              Autonomous, evidence-grounded incident investigation and root-cause analysis for modern engineering teams.
+            </p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono text-text-muted">
+              <span className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
+              <span>All Systems Operational</span>
+            </div>
+          </div>
+
+          {/* Column 1: Platform & Tools */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-primary font-mono">Platform</p>
+            <ul className="space-y-2 text-sm list-none p-0 m-0">
+              <li>
+                <Link to="/investigate" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  Investigation Console
+                </Link>
+              </li>
+              <li>
+                <Link to="/logs" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  Log Explorer
+                </Link>
+              </li>
+              <li>
+                <Link to="/code" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  Source & Git Inspector
+                </Link>
+              </li>
+              <li>
+                <a href="#sandbox" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  Simulation Sandbox
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 2: Architecture */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-primary font-mono">Architecture</p>
+            <ul className="space-y-2 text-sm list-none p-0 m-0">
+              <li>
+                <a href="#architecture" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  ReAct Reasoning Engine
+                </a>
+              </li>
+              <li>
+                <Link to="/investigate" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  Offline Rule Fallback
+                </Link>
+              </li>
+              <li>
+                <Link to="/investigate" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  Diagnosis Signature Cache
+                </Link>
+              </li>
+              <li>
+                <Link to="/logs" className="text-text-secondary hover:text-text-primary no-underline transition-colors">
+                  Multi-Format Normalizer
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Developers & API */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-primary font-mono">Developers</p>
+            <ul className="space-y-2 text-sm list-none p-0 m-0">
+              <li>
+                <a
+                  href="https://github.com/aryaman0406/LogAnalyzer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-text-secondary hover:text-text-primary no-underline transition-colors flex items-center gap-1.5"
+                >
+                  <span>GitHub Repository</span>
+                  <ExternalLink size={12} className="text-text-muted" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="http://127.0.0.1:8000/docs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-text-secondary hover:text-text-primary no-underline transition-colors flex items-center gap-1.5"
+                >
+                  <span>FastAPI Swagger Docs</span>
+                  <ExternalLink size={12} className="text-text-muted" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="http://127.0.0.1:8000/api/models/status"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-text-secondary hover:text-text-primary no-underline transition-colors flex items-center gap-1.5"
+                >
+                  <span>API Telemetry Health</span>
+                  <ExternalLink size={12} className="text-text-muted" />
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {['FastAPI', 'React 18', 'Gemini Flash'].map((technology) => (
-            <span key={technology} className="rounded-full border border-border bg-background-raised px-2.5 py-1 text-xs text-text-secondary">
-              {technology}
-            </span>
-          ))}
+
+        {/* Bottom Bar */}
+        <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+          <p>© {new Date().getFullYear()} Incident Agent. Designed for mission-critical reliability.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {['FastAPI', 'React 18', 'Gemini Flash', 'TailwindCSS', 'TypeScript'].map((tech) => (
+              <span key={tech} className="rounded-md border border-border bg-surface px-2.5 py-0.5 font-mono text-[11px] text-text-secondary">
+                {tech}
+              </span>
+            ))}
+          </div>
         </div>
-        <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Footer navigation">
-          <Link to="/logs" className="text-text-secondary no-underline hover:text-text-primary">Log Stream</Link>
-          <Link to="/history" className="text-text-secondary no-underline hover:text-text-primary">Incidents</Link>
-          <Link to="/evaluation" className="text-text-secondary no-underline hover:text-text-primary">Benchmark</Link>
-          <Link to="/investigate" className="text-text-secondary no-underline hover:text-text-primary">Console</Link>
-        </nav>
       </div>
     </footer>
   )

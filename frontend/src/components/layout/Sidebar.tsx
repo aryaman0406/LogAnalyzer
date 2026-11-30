@@ -7,7 +7,6 @@ import {
   Activity,
   Terminal,
   FileCode2,
-  Layers,
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -61,17 +60,10 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
             onClick={onCloseMobile}
             className="flex items-center gap-3 no-underline text-text-primary group"
           >
-            <div className="w-8 h-8 rounded bg-accent/15 border border-accent/40 flex items-center justify-center text-accent">
-              <Layers className="h-4 w-4" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold tracking-tight text-text-primary flex items-center gap-1.5">
-                Incident Agent V2
-              </span>
-              <span className="text-caption text-text-muted font-mono">
-                v0.1-beta
-              </span>
-            </div>
+            <img src="/favicon.png" alt="Logo" className="w-8 h-8 rounded-lg border border-border shrink-0" />
+            <span className="text-sm font-semibold tracking-tight text-text-primary">
+              Incident Agent
+            </span>
           </NavLink>
         </div>
 
