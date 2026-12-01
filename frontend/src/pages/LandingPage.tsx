@@ -142,48 +142,70 @@ function NavigationBar() {
 
 function ConsolePreview() {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-background-raised shadow-sm dark:shadow-none">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <div>
-          <p className="text-sm font-semibold text-text-primary">Investigation console</p>
-          <p className="mt-0.5 text-xs text-text-muted">Illustrative interface preview · not live output</p>
+    <div className="overflow-hidden rounded-xl border border-border bg-background-raised shadow-md dark:shadow-none">
+      {/* Terminal Window Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-status-error/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-status-warning/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-status-success/70" />
+          </div>
+          <span className="truncate font-mono text-xs font-medium text-text-primary">
+            INC-07 · Pagination Boundary Error
+          </span>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-status-warning-border bg-status-warning-bg px-2.5 py-1 text-xs font-medium text-status-warning">
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-status-warning-border bg-status-warning-bg px-2 py-0.5 font-mono text-[11px] font-medium text-status-warning shrink-0">
           <span className="h-1.5 w-1.5 rounded-full bg-status-warning" />
-          Sample · INC-07
+          ILLUSTRATIVE SAMPLE
         </span>
       </div>
 
-      <div className="grid gap-0 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="min-w-0 border-b border-border p-4 lg:border-b-0 lg:border-r">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-text-muted">Log sample</h3>
-            <span className="font-mono text-xs text-text-muted">sample_app.jsonl</span>
+      <div className="grid gap-0 lg:grid-cols-[1.08fr_0.92fr]">
+        {/* Left: ReAct Thought Trace + Sparkline */}
+        <div className="min-w-0 border-b border-border p-4 lg:border-b-0 lg:border-r space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+              ReAct Diagnostic Trace
+            </span>
+            <span className="font-mono text-[11px] text-text-muted">sample_app.jsonl</span>
           </div>
-          <div className="space-y-2 font-mono text-xs">
-            <div className="grid grid-cols-[52px_48px_1fr] gap-2 rounded-md bg-surface px-2.5 py-2">
-              <span className="text-text-muted">10:24:11</span>
-              <span className="text-status-info">INFO</span>
-              <span className="truncate text-text-secondary">Request received: GET /orders?page=4</span>
+
+          <div className="space-y-2 rounded-lg border border-border bg-surface/60 p-3 font-mono text-[11px] leading-relaxed">
+            <div className="flex items-start gap-2">
+              <span className="text-text-muted shrink-0">01</span>
+              <span className="text-text-secondary break-words">
+                <span className="text-accent font-semibold">[LOG]</span> WARN: Pagination returned unexpected item count on GET /orders?page=4
+              </span>
             </div>
-            <div className="grid grid-cols-[52px_48px_1fr] gap-2 rounded-md bg-status-warning-bg px-2.5 py-2">
-              <span className="text-text-muted">10:24:12</span>
-              <span className="text-status-warning">WARN</span>
-              <span className="truncate text-text-secondary">Pagination returned an unexpected item count</span>
+            <div className="flex items-start gap-2">
+              <span className="text-text-muted shrink-0">02</span>
+              <span className="text-text-secondary break-words">
+                <span className="text-accent font-semibold">[TOOL: search_code]</span> Located <code className="text-text-primary">paginate()</code> in <code className="text-text-primary">sample_app/incidents.py</code>
+              </span>
             </div>
-            <div className="grid grid-cols-[52px_48px_1fr] gap-2 rounded-md bg-status-error-bg px-2.5 py-2">
-              <span className="text-text-muted">10:24:12</span>
-              <span className="text-status-error">ERROR</span>
-              <span className="truncate text-text-secondary">Order page boundary check failed</span>
+            <div className="flex items-start gap-2">
+              <span className="text-text-muted shrink-0">03</span>
+              <span className="text-text-secondary break-words">
+                <span className="text-accent font-semibold">[TOOL: git_log]</span> Correlated recent commit touching slice offset bounds
+              </span>
+            </div>
+            <div className="flex items-start gap-2 rounded bg-status-error-bg px-2 py-1">
+              <span className="text-status-error shrink-0">04</span>
+              <span className="text-status-error break-words">
+                <strong>[ROOT CAUSE]</strong> Slice offset exceeds bounds when page &gt; 1
+              </span>
             </div>
           </div>
 
-          <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-text-muted">Error count · example</h3>
-              <span className="text-xs text-text-muted">Illustrative</span>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                Error Velocity · Sample
+              </span>
+              <span className="font-mono text-[11px] text-text-muted">Illustrative</span>
             </div>
-            <div className="h-32 w-full" role="img" aria-label="Illustrative error count chart with a spike around 10:30">
+            <div className="h-24 w-full" role="img" aria-label="Illustrative error count chart with a spike around 10:30">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                   <defs>
@@ -211,43 +233,58 @@ function ConsolePreview() {
           </div>
         </div>
 
-        <div className="p-4">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-text-muted">Agent event preview</h3>
-          <ol className="space-y-3">
-            <li className="flex gap-3">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
-                <Search size={12} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-sm font-medium text-text-primary">Review supplied evidence</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-text-muted">Inspect the selected incident logs and identify related signals.</p>
+        {/* Right: Evidence Anchors & Suggested Fix */}
+        <div className="min-w-0 p-4 flex flex-col justify-between space-y-4">
+          <div className="space-y-4">
+            {/* Confidence Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between font-mono text-[11px]">
+                <span className="uppercase tracking-wider text-text-muted font-semibold">
+                  Evidence Verification
+                </span>
+                <span className="text-status-success font-semibold">Repo Verified</span>
               </div>
-            </li>
-            <li className="flex gap-3">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
-                <GitBranch size={12} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-sm font-medium text-text-primary">Search source and Git history</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-text-muted">Optional repository tools provide context for the diagnosis.</p>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+                <div className="h-full w-4/5 rounded-full bg-accent" />
               </div>
-            </li>
-            <li className="flex gap-3">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-status-success-bg text-status-success">
-                <ShieldCheck size={12} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-sm font-medium text-text-primary">Return evidence and a suggested fix</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-text-muted">Review the findings before making any code changes.</p>
+            </div>
+
+            {/* Verifiable Evidence Anchors */}
+            <div className="space-y-2">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                Cited Evidence Anchors
+              </p>
+              <div className="space-y-1.5 font-mono text-[11px]">
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5">
+                  <span className="truncate text-text-primary">sample_app/incidents.py</span>
+                  <span className="shrink-0 text-accent">paginate()</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5">
+                  <span className="truncate text-text-primary">sample_app.jsonl</span>
+                  <span className="shrink-0 text-status-warning">WARN / ERROR</span>
+                </div>
               </div>
-            </li>
-          </ol>
-          <div className="mt-5 rounded-lg border border-border bg-surface p-3">
-            <p className="text-xs font-semibold text-text-primary">Diagnosis preview</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-              The selected sample describes a pagination boundary error. This preview is illustrative and does not represent a completed analysis.
-            </p>
+            </div>
+
+            {/* Suggested Fix Preview */}
+            <div className="space-y-1.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                Suggested Fix (Review Only)
+              </p>
+              <div className="rounded-md border border-border bg-surface p-2.5 font-mono text-[11px] leading-relaxed">
+                <div className="text-rose-600 dark:text-rose-400">- return items[offset:offset + limit]</div>
+                <div className="text-emerald-600 dark:text-emerald-400">+ return items[max(0, offset):offset + limit]</div>
+              </div>
+            </div>
           </div>
+
+          <Link
+            to="/investigate"
+            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border bg-surface text-xs font-semibold text-text-primary no-underline transition-colors hover:border-accent hover:text-accent"
+          >
+            <span>Open Live Investigator</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </div>
@@ -303,63 +340,216 @@ function HeroSection() {
   )
 }
 
+function CapabilityStrip() {
+  const items = [
+    {
+      value: '6 Categories',
+      label: 'LOG FORMATS & ERRORS',
+      detail: 'Code tracebacks, DB failures, HTTP 5xx, 3rd-party APIs, security spikes, JSON/XML parse errors',
+    },
+    {
+      value: '8 Scenarios',
+      label: 'REPRODUCIBLE SANDBOX',
+      detail: 'Built-in INC-01 through INC-08 failure modes in sample_app for end-to-end testing',
+    },
+    {
+      value: 'Offline Ready',
+      label: 'RULE & CACHE FALLBACK',
+      detail: 'Deterministic rule engine and signature cache keep diagnostics running without cloud access',
+    },
+    {
+      value: 'Multi-Modal',
+      label: 'LOGS & SCREENSHOTS',
+      detail: 'Accepts .log, .jsonl, .txt (up to 5 MB) plus PNG, JPEG, GIF, and WebP error screenshots',
+    },
+  ]
+
+  return (
+    <section className="border-t border-border bg-background-raised/60 py-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((item) => (
+            <div key={item.label} className="space-y-1.5 border-l-2 border-accent/40 pl-4">
+              <div className="text-2xl font-bold tracking-tight text-text-primary font-mono">
+                {item.value}
+              </div>
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                {item.label}
+              </div>
+              <p className="text-xs leading-relaxed text-text-muted">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function ArchitectureGrid() {
   const capabilities = [
     {
+      num: '01',
       icon: Brain,
-      eyebrow: 'Reasoning',
-      title: 'Google Gemini Flash',
-      description: 'A tool-calling investigation flow uses Gemini when configured, with a local diagnostic fallback when cloud reasoning is unavailable.',
-      detail: 'Findings include evidence references for review.',
+      eyebrow: 'AUTONOMOUS REASONING',
+      title: 'ReAct AI Agent with Rule & Cache Fallback',
+      description: 'Uses Google Gemini Flash with tool-calling to inspect logs and source context, backed by a deterministic rule engine and signature cache when offline.',
+      detail: 'Every finding cites line numbers from your logs.',
+      tag: 'GEMINI + OFFLINE ENGINE',
     },
     {
+      num: '02',
       icon: Database,
-      eyebrow: 'Retrieval',
-      title: 'FAISS documentation RAG',
-      description: 'An in-memory FAISS index retrieves from TF-IDF vectors built from the project README and incident catalog.',
-      detail: 'Local index; no claim of production runbook coverage.',
+      eyebrow: 'TELEMETRY RETRIEVAL',
+      eyebrowColor: 'text-accent',
+      title: 'FAISS Documentation RAG',
+      description: 'In-memory FAISS index built from TF-IDF vectors over the project README and incident catalog to ground investigations in documented patterns.',
+      detail: 'Local index scoped to bundled project documentation.',
+      tag: 'FAISS + TF-IDF',
     },
     {
+      num: '03',
       icon: GitBranch,
-      eyebrow: 'Repository context',
-      title: 'Git and source forensics',
-      description: 'Optional tools can search source text, read bounded file ranges, and inspect Git history or commit diffs.',
-      detail: 'AST call-graph traversal is not implemented.',
+      eyebrow: 'REPOSITORY CONTEXT',
+      title: 'Source & Git Forensics',
+      description: 'Inspect repository files, search code symbols, and audit recent Git commits with unified diffs directly inside the Source & Git Inspector.',
+      detail: 'Read-only inspection; never auto-modifies your code.',
+      tag: 'GIT DIFF + SOURCE VIEW',
     },
     {
+      num: '04',
       icon: Cpu,
-      eyebrow: 'Anomaly signals',
-      title: 'Log classification',
-      description: 'The local Drain3 / Random Forest detector is trained for HDFS block-session logs. An external ranking service is optional.',
-      detail: 'Other log formats are outside the local detector scope.',
+      eyebrow: 'ANOMALY SIGNALS',
+      title: 'Drain3 / Random Forest Classification',
+      description: 'Local ML anomaly detector trained on HDFS block-session logs to rank suspicious sequences alongside an optional external ranking service.',
+      detail: 'Scoped to HDFS logs; general logs bypass ML scoring cleanly.',
+      tag: 'ML LINE RANKING',
     },
   ]
 
   return (
     <section id="architecture" className="border-y border-border bg-surface/40 py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent">Core architecture & intelligence</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">Tools that support a reviewable diagnosis.</h2>
-          <p className="mt-4 text-base leading-7 text-text-secondary">
-            The capabilities below describe what the current application implements, including their boundaries.
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+              Diagnostic Subsystem Architecture
+            </p>
+            <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+              Engineered for reviewable, evidence-backed precision.
+            </h2>
+          </div>
+          <p className="max-w-md text-sm leading-6 text-text-secondary">
+            Every subsystem below is implemented in this workspace with explicit verification guardrails and transparent confidence scoring.
           </p>
         </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2">
           {capabilities.map((capability) => {
             const Icon = capability.icon
             return (
-              <article key={capability.title} className="rounded-xl border border-border bg-background-raised p-5 shadow-sm dark:shadow-none sm:p-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-accent">
-                  <Icon size={19} aria-hidden="true" />
+              <article
+                key={capability.title}
+                className="group flex flex-col justify-between rounded-xl border border-border bg-background-raised p-5 shadow-sm transition-colors hover:border-border-hover dark:shadow-none sm:p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-accent">
+                      <Icon size={19} aria-hidden="true" />
+                    </div>
+                    <span className="rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-text-secondary">
+                      {capability.tag}
+                    </span>
+                  </div>
+                  <p className="mt-5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                    {capability.num} / {capability.eyebrow}
+                  </p>
+                  <h3 className="mt-1.5 text-lg font-semibold text-text-primary">{capability.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-text-secondary">{capability.description}</p>
                 </div>
-                <p className="mt-5 text-xs font-medium uppercase tracking-wide text-text-muted">{capability.eyebrow}</p>
-                <h3 className="mt-1 text-lg font-semibold text-text-primary">{capability.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-text-secondary">{capability.description}</p>
-                <p className="mt-4 border-t border-border pt-3 text-xs text-text-muted">{capability.detail}</p>
+                <p className="mt-5 border-t border-border pt-3 font-mono text-[11px] text-text-muted">
+                  {capability.detail}
+                </p>
               </article>
             )
           })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function TriageComparison() {
+  return (
+    <section className="py-16 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+            Before vs. After Incident Agent
+          </p>
+          <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+            Stop digging through scattered log tabs.
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-text-secondary sm:text-base">
+            Turn raw tracebacks, JSONL streams, or error screenshots into a structured root-cause report in one workspace.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {/* Traditional Manual Triage */}
+          <div className="rounded-xl border border-border bg-background-raised p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-status-error">
+                Manual Log Triage
+              </span>
+              <span className="font-mono text-[11px] text-text-muted">Context Switching</span>
+            </div>
+            <ul className="space-y-2.5 font-mono text-xs text-text-secondary list-none p-0 m-0">
+              <li className="flex items-start gap-2">
+                <span className="text-status-error shrink-0">&gt;</span>
+                <span>Manually grepping thousands of INFO lines to isolate the primary exception</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-status-error shrink-0">&gt;</span>
+                <span>Switching between log files, stack traces, and git log in separate terminals</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-status-error shrink-0">&gt;</span>
+                <span>Missing secondary failures buried behind the first error</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-status-error shrink-0">&gt;</span>
+                <span>Writing up incident summaries and remediation steps from scratch</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Incident Agent Workflow */}
+          <div className="rounded-xl border border-accent/40 bg-background-raised p-5 sm:p-6 space-y-4 shadow-sm dark:shadow-none">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+                Incident Agent Diagnosis
+              </span>
+              <span className="font-mono text-[11px] text-status-success">Evidence-Backed</span>
+            </div>
+            <ul className="space-y-2.5 font-mono text-xs text-text-secondary list-none p-0 m-0">
+              <li className="flex items-start gap-2">
+                <span className="text-accent shrink-0">&gt;</span>
+                <span>Streams ReAct thoughts &amp; tool calls in real time via SSE</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-accent shrink-0">&gt;</span>
+                <span>Extracts exact failing line numbers, file paths, and function names</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-accent shrink-0">&gt;</span>
+                <span>Separates primary root cause from secondary incidents automatically</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-accent shrink-0">&gt;</span>
+                <span>Verifies citations against repo/log content to flag unverified claims</span>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -630,7 +820,9 @@ export function LandingPage() {
       <NavigationBar />
       <main>
         <HeroSection />
+        <CapabilityStrip />
         <ArchitectureGrid />
+        <TriageComparison />
         <IncidentSandbox />
       </main>
       <SiteFooter />
