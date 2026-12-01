@@ -107,7 +107,7 @@ export function CodePage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Main Tab Toggle */}
           <div className="flex items-center p-1 bg-surface rounded-xl border border-border shadow-sm">
             <button
@@ -161,7 +161,7 @@ export function CodePage() {
       {activeTab === 'source' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left: Repository File Tree / Browser (4 cols) */}
-          <div className="lg:col-span-4 rounded-xl border border-border bg-surface p-4 space-y-3 shadow-sm">
+          <div className="lg:col-span-4 min-w-0 rounded-xl border border-border bg-surface p-4 space-y-3 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-muted font-mono flex items-center gap-1.5">
                 <FolderTree className="h-3.5 w-3.5 text-accent" />
@@ -308,7 +308,7 @@ export function CodePage() {
               <div className="space-y-3">
                 {activeCommitHash && (
                   <div className="p-3 rounded-xl border border-border bg-surface flex items-center justify-between text-xs font-mono shadow-sm">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-text-muted">Viewing Diff for Commit:</span>
                       <span className="font-bold text-accent">{activeCommitHash}</span>
                     </div>

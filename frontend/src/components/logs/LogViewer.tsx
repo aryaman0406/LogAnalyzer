@@ -38,7 +38,7 @@ export function LogViewer({ logs }: LogViewerProps) {
 
   return (
     <div
-      className="font-mono text-[11px] leading-relaxed select-text overflow-y-auto max-h-[calc(100vh-280px)] border border-border rounded-md bg-black/40 divide-y divide-border/40"
+      className="font-mono text-[11px] leading-relaxed select-text overflow-y-auto max-h-[60vh] lg:max-h-[calc(100vh-280px)] border border-border rounded-md bg-surface divide-y divide-border/40"
     >
       {logs.map((log) => {
         const isSelected = selectedLine === log.line_number

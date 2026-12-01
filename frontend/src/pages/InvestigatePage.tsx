@@ -246,22 +246,22 @@ export function InvestigatePage() {
       {/* Main 2-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Clean Mode-Based Input Card (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="surface-card p-5 space-y-4 border-t-2 border-t-accent">
+        <div className="lg:col-span-4 min-w-0 space-y-4">
+          <div className="surface-card p-4 sm:p-5 space-y-4 border-t-2 border-t-accent">
             {/* Mode Switcher */}
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-surface border border-border">
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={() => setInputMode('custom')}
-                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-md text-[11px] sm:text-xs font-semibold transition-all ${
                   inputMode === 'custom'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <UploadCloud className="h-3.5 w-3.5" />
-                <span>Your Log / Image</span>
+                <UploadCloud className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Your Log / Image</span>
               </button>
               <button
                 type="button"
@@ -270,14 +270,14 @@ export function InvestigatePage() {
                   setInputMode('demo')
                   if (imageFile) handleClearCustomLog()
                 }}
-                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-md text-[11px] sm:text-xs font-semibold transition-all ${
                   inputMode === 'demo'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <FlaskConical className="h-3.5 w-3.5" />
-                <span>Demo Scenarios</span>
+                <FlaskConical className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Demo Scenarios</span>
               </button>
             </div>
 
@@ -432,7 +432,7 @@ export function InvestigatePage() {
         </div>
 
         {/* Right Column: Progress Timeline or Structured Report (8 cols) */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 min-w-0 space-y-4">
           {imageFile && inputMode === 'custom' ? (
             <ImageDiagnosisPanel
               fileName={imageFile.name}

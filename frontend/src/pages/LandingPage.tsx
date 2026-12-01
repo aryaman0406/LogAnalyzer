@@ -11,11 +11,13 @@ import {
   Database,
   ExternalLink,
   GitBranch,
+  Menu,
   Moon,
   Search,
   ShieldCheck,
   Sun,
   Terminal,
+  X,
 } from 'lucide-react'
 import {
   Area,
@@ -62,18 +64,19 @@ const endpointRows = [
 
 function NavigationBar() {
   const { theme, toggleTheme } = useTheme()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-3 text-text-primary no-underline" aria-label="Incident Agent home">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="flex items-center gap-2.5 sm:gap-3 text-text-primary no-underline shrink-0" aria-label="Incident Agent home">
           <img src="/favicon.png" alt="Logo" className="h-8 w-8 rounded-lg border border-border shrink-0" />
-          <span className="text-sm font-semibold tracking-tight">
+          <span className="text-sm font-semibold tracking-tight whitespace-nowrap">
             Incident Agent
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main navigation">
+        <nav className="flex items-center gap-1.5 sm:gap-2" aria-label="Main navigation">
           <Link className="hidden rounded-md px-3 py-2 text-sm text-text-secondary no-underline transition-colors hover:bg-surface hover:text-text-primary md:inline-flex" to="/logs">
             Log Explorer
           </Link>
@@ -83,7 +86,7 @@ function NavigationBar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text-secondary transition-colors hover:text-text-primary"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text-secondary transition-colors hover:text-text-primary shrink-0"
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
@@ -91,13 +94,48 @@ function NavigationBar() {
           </button>
           <Link
             to="/investigate"
-            className="ml-1 inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-accent-hover sm:px-4"
+            className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-md bg-accent px-3 text-xs sm:text-sm font-semibold text-white no-underline transition-colors hover:bg-accent-hover sm:px-4 whitespace-nowrap shrink-0"
           >
             <span>Launch Console</span>
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text-secondary transition-colors hover:text-text-primary md:hidden shrink-0"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
+          </button>
         </nav>
       </div>
+
+      {mobileMenuOpen && (
+        <div className="border-t border-border bg-background-raised px-4 py-3 space-y-1 md:hidden">
+          <Link
+            to="/investigate"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-md px-3 py-2 text-sm font-medium text-text-primary no-underline hover:bg-surface"
+          >
+            Investigate Console
+          </Link>
+          <Link
+            to="/logs"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-md px-3 py-2 text-sm font-medium text-text-secondary no-underline hover:bg-surface hover:text-text-primary"
+          >
+            Log Explorer
+          </Link>
+          <Link
+            to="/code"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-md px-3 py-2 text-sm font-medium text-text-secondary no-underline hover:bg-surface hover:text-text-primary"
+          >
+            Source & Git
+          </Link>
+        </div>
+      )}
     </header>
   )
 }
@@ -413,13 +451,12 @@ function IncidentSandbox() {
             {copyState === 'copied' && <p role="status" className="mt-2 text-xs text-status-success">Command copied to clipboard.</p>}
 
             <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
-              <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${
-                modelStatus
-                  ? 'border-status-success-border bg-status-success-bg text-status-success'
-                  : statusUnavailable
-                    ? 'border-status-warning-border bg-status-warning-bg text-status-warning'
-                    : 'border-border bg-surface text-text-muted'
-              }`}>
+              <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${modelStatus
+                ? 'border-status-success-border bg-status-success-bg text-status-success'
+                : statusUnavailable
+                  ? 'border-status-warning-border bg-status-warning-bg text-status-warning'
+                  : 'border-border bg-surface text-text-muted'
+                }`}>
                 <span className="h-1.5 w-1.5 rounded-full bg-current" />
                 {apiStatus}
               </span>
@@ -435,9 +472,8 @@ function IncidentSandbox() {
             <div className="divide-y divide-border">
               {endpointRows.map((endpoint) => (
                 <div key={endpoint.path} className="grid gap-1 px-5 py-3 sm:grid-cols-[48px_minmax(0,1fr)] sm:gap-3">
-                  <span className={`font-mono text-[10px] font-semibold ${
-                    endpoint.method === 'POST' ? 'text-status-warning' : 'text-status-success'
-                  }`}>{endpoint.method}</span>
+                  <span className={`font-mono text-[10px] font-semibold ${endpoint.method === 'POST' ? 'text-status-warning' : 'text-status-success'
+                    }`}>{endpoint.method}</span>
                   <div className="min-w-0">
                     <code className="break-all font-mono text-xs text-text-primary">{endpoint.path}</code>
                     <p className="mt-1 text-xs text-text-muted">{endpoint.description}</p>

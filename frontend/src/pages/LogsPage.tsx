@@ -92,7 +92,7 @@ export function LogsPage() {
       {/* Filter toolbar */}
       <GlassCard className="p-3" hover={false}>
         <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[240px]">
+          <div className="relative w-full sm:flex-1 sm:min-w-[240px] min-w-0">
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-text-muted" />
             <input
               type="text"

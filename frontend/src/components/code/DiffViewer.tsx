@@ -17,7 +17,7 @@ export function DiffViewer({ diff }: DiffViewerProps) {
 
   return (
     <div className="border border-border rounded-xl bg-surface overflow-hidden shadow-sm flex flex-col font-mono text-[11px] leading-relaxed">
-      <div className="p-3 overflow-x-auto max-h-[calc(100vh-320px)] overflow-y-auto space-y-0.5">
+      <div className="p-3 overflow-x-auto max-h-[55vh] lg:max-h-[calc(100vh-320px)] overflow-y-auto space-y-0.5">
         {lines.map((line, idx) => {
           let lineType: 'add' | 'del' | 'header' | 'commit' | 'normal' = 'normal'
           if (line.startsWith('commit ') || line.startsWith('Author:') || line.startsWith('Date:')) {

@@ -18,18 +18,18 @@ export function CodeViewer({ file, highlightLines = [] }: CodeViewerProps) {
   return (
     <div className="border border-border rounded-xl bg-surface overflow-hidden shadow-sm flex flex-col font-mono text-[11px] leading-relaxed">
       {/* File Header Bar */}
-      <div className="px-4 py-2 border-b border-border bg-surface-hover/40 text-[11px] text-text-secondary flex items-center justify-between">
-        <span className="font-mono font-medium text-text-primary flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-accent" />
-          <span>{file.path}</span>
+      <div className="px-4 py-2 border-b border-border bg-surface-hover/40 text-[11px] text-text-secondary flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono font-medium text-text-primary flex items-center gap-2 min-w-0">
+          <span className="h-2 w-2 rounded-full bg-accent shrink-0" />
+          <span className="truncate">{file.path}</span>
         </span>
-        <span className="text-[11px] font-mono text-text-muted">
+        <span className="text-[11px] font-mono text-text-muted shrink-0">
           Lines {file.start_line}–{file.start_line + file.lines.length - 1}
         </span>
       </div>
 
       {/* Code Lines Content */}
-      <div className="p-2 overflow-x-auto max-h-[calc(100vh-320px)] overflow-y-auto">
+      <div className="p-2 overflow-x-auto max-h-[55vh] lg:max-h-[calc(100vh-320px)] overflow-y-auto">
         {file.lines.map((line, idx) => {
           const lineNum = file.start_line + idx
           const isHighlighted = highlightLines.includes(lineNum)

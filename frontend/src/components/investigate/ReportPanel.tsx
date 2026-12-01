@@ -105,7 +105,7 @@ export function ReportPanel({ report, error, investigationId, uploadedLogContent
   return (
     <div className="surface-card flex flex-col h-full overflow-hidden">
       {/* Panel Header */}
-      <div className="px-5 py-4 border-b border-border bg-background-overlay/40 flex items-center justify-between">
+      <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-border bg-background-overlay/40 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <CheckCircle2 className="h-5 w-5 text-status-success" />
           <h2 className="text-base font-semibold text-text-primary m-0">
