@@ -69,7 +69,6 @@ class StartRequest(BaseModel):
     model: str | None = None
 
 class StartResponse(BaseModel): investigation_id: str
-class ApprovalRequest(BaseModel): approved: bool
 class Incident(BaseModel): id: str; title: str; description: str
 class LogLine(BaseModel): line_number: int; timestamp: str; level: str; message: str; cited: bool = False
 class LogsResponse(BaseModel): rows: list[LogLine]; total: int
@@ -327,24 +326,6 @@ def get_investigation_trace(ident: str):
 def history():
     with db() as conn: rows = conn.execute("SELECT id, incident_id, status, created_at, result FROM investigations ORDER BY created_at DESC LIMIT 200").fetchall()
     return [{**dict(r), "result": json.loads(r["result"]) if r["result"] else None} for r in rows]
-
-@app.post("/api/investigations/{ident}/patch/preview")
-def patch_preview(ident: str):
-    report = get_investigation(ident)["result"]
-    if not report or "suggested_fix" not in report: raise HTTPException(409, "no suggested fix is available")
-    affected_file = str(report.get("affected_file", ""))
-    in_repo = bool(affected_file and (ROOT / affected_file).is_file())
-    msg = (
-        "No patch was generated; review the suggested fix before implementing."
-        if in_repo
-        else "Source file is external to this repository; unified diff cannot be generated locally. Review the suggested fix below."
-    )
-    return {"diff": "", "suggested_fix": report["suggested_fix"], "source_scope": "repo" if in_repo else "external_unavailable", "message": msg}
-
-@app.post("/api/investigations/{ident}/patch/apply")
-def patch_apply(ident: str, approval: ApprovalRequest):
-    if not approval.approved: raise HTTPException(403, "explicit approval is required")
-    raise HTTPException(501, "Patch application is not implemented; source remains unchanged")
 
 # ── V2 Models & Anomaly Endpoints ────────────────────────────────────────────
 

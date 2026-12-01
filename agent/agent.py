@@ -68,32 +68,50 @@ def validate_report(text: str, log_text: str = "", is_internal_repo_log: bool = 
             normalized_evidence.append({"type": "log", "reference": "general", "detail": ev})
     report["evidence"] = normalized_evidence
 
-    affected_file_str = str(report["affected_file"] or "")
+    affected_file_str = str(report.get("affected_file") or "")
     target = ROOT / affected_file_str
     hallucinations = []
     repo_verified = False
 
-    if target.is_file():
+    is_repo_source = bool(
+        is_internal_repo_log
+        and target.is_file()
+        and target.suffix in {".py", ".js", ".ts", ".tsx"}
+        and not str(affected_file_str).startswith("data/uploads")
+    )
+
+    if is_repo_source:
         repo_verified = True
         source = target.read_text(encoding="utf-8", errors="replace")
         func_name = report.get("affected_function")
-        if func_name and not re.search(rf"\bdef\s+{re.escape(func_name)}\s*\(", source):
-            found_in_modes = any(re.search(rf"\bdef\s+{re.escape(func_name)}\s*\(", p.read_text(encoding="utf-8", errors="replace"))
-                                for p in (ROOT / "sample_app" / "incident_modes").glob("*.py"))
-            if not found_in_modes:
-                hallucinations.append(f"function does not exist in cited file: {func_name}")
+        if func_name and func_name not in {"unknown", "N/A", "none"}:
+            if not re.search(rf"\bdef\s+{re.escape(func_name)}\s*\(", source):
+                found_in_modes = any(re.search(rf"\bdef\s+{re.escape(func_name)}\s*\(", p.read_text(encoding="utf-8", errors="replace"))
+                                    for p in (ROOT / "sample_app" / "incident_modes").glob("*.py"))
+                if not found_in_modes:
+                    hallucinations.append(f"function does not exist in cited file: {func_name}")
     else:
-        # Check whether the cited file/component appears verbatim in the analyzed log
+        # External log or non-repo source file
         base_name = Path(affected_file_str).name if affected_file_str else ""
-        in_log = bool(log_text and ((affected_file_str and affected_file_str in log_text) or (base_name and base_name in log_text)))
-        if not is_internal_repo_log and in_log:
-            report["source_scope"] = "external_log"
-        elif is_internal_repo_log:
-            hallucinations.append(f"file does not exist: {report['affected_file']}")
-        else:
-            report["source_scope"] = "external_unavailable"
-            if affected_file_str and affected_file_str not in {"unknown", "N/A", "none"} and not in_log:
+        tokens = [t.strip().strip("'\"") for t in re.split(r"[\s/,]+", affected_file_str) if len(t.strip()) > 2]
+        in_log = bool(
+            log_text and (
+                (affected_file_str and affected_file_str in log_text)
+                or (base_name and base_name in log_text)
+                or any(tok in log_text for tok in tokens)
+                or str(affected_file_str).startswith("data/uploads")
+            )
+        )
+        if not is_internal_repo_log:
+            if in_log or not affected_file_str or affected_file_str in {"unknown", "N/A", "none"}:
+                report["source_scope"] = "external_log"
+            elif affected_file_str.startswith(("/etc/", "/var/log/")):
+                report["source_scope"] = "external_unavailable"
+            else:
+                report["source_scope"] = "external_unavailable"
                 hallucinations.append(f"cited external file not found in repo or log: {report['affected_file']}")
+        else:
+            hallucinations.append(f"file does not exist: {report['affected_file']}")
 
     report["hallucination_warnings"] = hallucinations
 
@@ -284,43 +302,46 @@ class Investigator:
                 is_external = not is_internal_repo_log
                 sig_hash, sig_preview = extract_error_signature(log_text) if log_text else ("", "")
                 cached_report = diag_cache.get(sig_hash) if sig_hash else None
+                llm_used_fallback = bool(getattr(client, "llm_fallback", {}).get("used")) or client.provider in {"diagnostic", "local", "offline"}
 
-                if cached_report and is_external:
-                    # Cache HIT: reuse a previously verified Gemini diagnosis
-                    logger.info("[CACHE] HIT sig=%s — returning cached diagnosis", sig_hash[:12])
-                    report = dict(cached_report)
-                    report["incident_id"] = incident_id
-                    report["llm_fallback"] = {
-                        "used": True,
-                        "reason": "Gemini API unavailable; returning cached verified diagnosis",
-                        "cached": True,
-                        "signature_preview": sig_preview,
-                    }
-                    report.setdefault("confidence_basis", "cached verified Gemini diagnosis")
-                    report.setdefault("confirmation_status", "confirmed")
-                elif is_external and log_text:
-                    # Cache MISS on external log — run offline rule engine
-                    logger.info("[CACHE] MISS sig=%s — running offline rule engine", sig_hash[:12] if sig_hash else "n/a")
-                    offline_report = analyze_log_offline(log_text, log_file=log_file)
-                    # Also try to parse whatever LLM returned (may be generic but merge evidence)
+                report: dict[str, Any] = {}
+                if not llm_used_fallback:
                     try:
-                        llm_report = validate_report(result["text"], log_text=log_text, is_internal_repo_log=is_internal_repo_log)
-                    except Exception:
-                        llm_report = {}
-                    # Prefer offline root_cause if LLM returned only a generic placeholder
-                    root_cause = offline_report.get("root_cause", "")
-                    if llm_report.get("root_cause") and "sample" not in str(llm_report.get("root_cause", "")).lower():
-                        root_cause = llm_report["root_cause"]
-                    report = {**llm_report, **offline_report, "root_cause": root_cause}
-                    report["incident_id"] = incident_id
-                else:
-                    # Internal repo log or Gemini succeeded normally — parse as usual
-                    report = validate_report(result["text"], log_text=log_text, is_internal_repo_log=is_internal_repo_log)
-                    report["incident_id"] = incident_id
-                    # Cache the successful Gemini result for future offline use
-                    if sig_hash and client.provider in {"gemini", "google"} and report.get("root_cause"):
-                        diag_cache.put(sig_hash, sig_preview, report)
-                        logger.info("[CACHE] PUT sig=%s — stored Gemini diagnosis", sig_hash[:12])
+                        report = validate_report(result["text"], log_text=log_text, is_internal_repo_log=is_internal_repo_log)
+                        report["incident_id"] = incident_id
+                    except Exception as parse_err:
+                        logger.warning("Failed to parse LLM report (%s); falling back to offline analysis", parse_err)
+                        report = {}
+
+                    if report.get("root_cause") and "sample" not in str(report.get("root_cause", "")).lower():
+                        if sig_hash and client.provider in {"gemini", "google"}:
+                            diag_cache.put(sig_hash, sig_preview, report)
+                            logger.info("[CACHE] PUT sig=%s — stored Gemini diagnosis", sig_hash[:12])
+                    else:
+                        llm_used_fallback = True
+
+                if llm_used_fallback:
+                    if cached_report and is_external:
+                        # Cache HIT: reuse a previously verified Gemini diagnosis
+                        logger.info("[CACHE] HIT sig=%s — returning cached diagnosis", sig_hash[:12])
+                        report = dict(cached_report)
+                        report["incident_id"] = incident_id
+                        report["llm_fallback"] = {
+                            "used": True,
+                            "reason": "Gemini API unavailable; returning cached verified diagnosis",
+                            "cached": True,
+                            "signature_preview": sig_preview,
+                        }
+                        report.setdefault("confidence_basis", "cached verified Gemini diagnosis")
+                        report.setdefault("confirmation_status", "confirmed")
+                    elif is_external and log_text:
+                        # Cache MISS on external log — run offline rule engine
+                        logger.info("[CACHE] MISS sig=%s — running offline rule engine", sig_hash[:12] if sig_hash else "n/a")
+                        report = analyze_log_offline(log_text, log_file=log_file)
+                        report["incident_id"] = incident_id
+                    else:
+                        report = validate_report(result["text"], log_text=log_text, is_internal_repo_log=is_internal_repo_log)
+                        report["incident_id"] = incident_id
 
                 if "confidence_basis" not in report:
                     if client.provider in {"diagnostic", "local", "offline"}:

@@ -1,6 +1,6 @@
 import type {
   Incident, LogsResponse, SourceFile,
-  StartRequest, SSEEvent, PatchPreview,
+  StartRequest, SSEEvent,
   ModelStatusInfo, ImageDiagnosis,
 } from '@/types'
 
@@ -132,12 +132,6 @@ export async function* streamInvestigation(
   } finally {
     reader.releaseLock()
   }
-}
-
-// ── Patch ───────────────────────────────────────────────
-
-export function fetchPatchPreview(id: string): Promise<PatchPreview> {
-  return post(`/api/investigations/${id}/patch/preview`)
 }
 
 // ── Models ──────────────────────────────────────────────

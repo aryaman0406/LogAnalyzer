@@ -153,28 +153,4 @@ export interface ModelStatusInfo {
   }
 }
 
-export interface EvalRow {
-  incident_id: string
-  setup: 'A' | 'B' | 'C' | 'D' | 'E' | string
-  trial: string
-  judge_score: string
-  steps: string
-  hallucinated: string
-  correct_file?: string | number
-  correct_function?: string | number
-  tool_calls?: string | number
-  model_name?: string
-  provider?: string
-  cost?: string
-}
 
-export interface EvalResponse {
-  available: boolean
-  rows: EvalRow[]
-}
-
-export interface PatchPreview {
-  diff: string
-  suggested_fix: string
-  message: string
-}
